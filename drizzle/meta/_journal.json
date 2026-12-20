@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1797581025974,
+      "tag": "0000_cuddly_bedlam",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797740049242,
+      "tag": "0001_worthless_lily_hollister",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797743255010,
+      "tag": "0002_real_sir_ram",
+      "breakpoints": true
+    }
+  ]
+}
