@@ -53,13 +53,17 @@ function times(){
  $('save').onclick=()=>{if(slot<=tehran()){times();return}rows.push({slot,car,fault,note,status:0});slot=note=fault='';ok=false;panel();jump()}
 }
 function panel(){
- frame(0,'پنل آزمایشی','<strong>نوبت واقعی ثبت نمی‌شود. نمونه‌ها فقط در این صفحه هستند و با بارگذاری مجدد پاک می‌شوند.</strong><div id="rows"></div><button id="back" class="primary">بازگشت به فرم نمونه</button>')
+ frame(0,'پنل مدیریت آزمایشی','<strong>نوبت واقعی ثبت نمی‌شود. نمونه‌ها فقط در این صفحه هستند و با بارگذاری مجدد پاک می‌شوند.</strong><div id="rows"></div><button id="back" class="primary">بازگشت به فرم نمونه</button>')
+ const info=document.createElement('p');info.textContent='در انتظار تأیید '+fa(rows.filter(r=>!r.status).length)+'   ·   تأیید شده '+fa(rows.filter(r=>r.status===1).length)
+ $('rows').append(info)
  if(!rows.length)$('rows').textContent='هنوز نمونه‌ای اضافه نشده است.'
  rows.sort((a,b)=>a.slot.localeCompare(b.slot)).forEach(r=>{
- const c=document.createElement('div');c.className='card';c.innerHTML='<b></b><p></p><select aria-label="وضعیت"><option>در انتظار</option><option>پذیرش‌شده</option><option>تمام‌شده</option><option>عدم مراجعه</option></select><button class="link">لغو نمونه</button>'
+ const c=document.createElement('div');c.className='card';c.innerHTML='<b></b><p></p><select aria-label="وضعیت"><option>در انتظار تأیید</option><option>تأیید شده</option><option>پذیرش‌شده</option><option>تمام‌شده</option><option>عدم مراجعه</option></select><button class="link">لغو نمونه</button>'
  c.querySelector('b').textContent=[label(r.slot),fa(r.slot.slice(-5)),r.car,r.fault].join(' · ')
  c.querySelector('p').textContent=r.note
- let sel=c.querySelector('select');sel.selectedIndex=r.status;sel.onchange=()=>r.status=sel.selectedIndex
+ let sel=c.querySelector('select');sel.selectedIndex=r.status;sel.onchange=()=>{r.status=sel.selectedIndex;panel()}
+ if(!r.status){const approve=document.createElement('button');approve.className='primary';approve.textContent='تأیید نوبت';approve.style.marginTop='12px';approve.onclick=()=>{r.status=1;panel()};sel.after(approve)}
+ else if(r.status===1){sel.style.background='#d8fae8';sel.style.color='#075b41'}
  c.querySelector('button').onclick=()=>{rows=rows.filter(x=>x!==r);panel()};$('rows').append(c)})
  $('back').onclick=start
 }
