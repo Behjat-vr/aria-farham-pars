@@ -2,7 +2,7 @@ import {env} from "cloudflare:workers"
 import {and,eq,gte,lt,isNull,or} from "drizzle-orm"
 import {getDb} from "../../../db"
 import {bookings as b} from "../../../db/schema"
-import {tehran} from "../../booking"
+import {tehran,labels} from "../../booking"
 
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}})
 function allowed(req:Request){
@@ -23,7 +23,7 @@ export async function GET(req:Request){
 export async function POST(req:Request){
  if(!allowed(req)||!req.headers.get("content-type")?.startsWith("application/json")||req.headers.get('x-garage')!=='admin')return reply({},403)
  const {code,status,previous}=(await req.json().catch(()=>null)||{}) as Record<string,string>
- if(typeof code!=='string'||!['waiting','arrived','done','missed'].includes(status)||typeof previous!=='string')return reply({},400)
+ if(typeof code!=='string'||typeof status!=='string'||!Object.hasOwn(labels,status)||typeof previous!=='string'||!Object.hasOwn(labels,previous)||(previous==='waiting'&&status!=='confirmed'&&status!=='missed'))return reply({},400)
  const updated=await getDb().update(b).set({status}).where(and(eq(b.code,code),previous==='waiting'?or(isNull(b.status),eq(b.status,previous)):eq(b.status,previous))).returning({code:b.code})
  return updated.length?reply({ok:true}):reply({},409)
 }

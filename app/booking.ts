@@ -19,3 +19,5 @@ export function schedule(t=Date.now()):Day[]{
  return {key,reason,slots}
  })
 }
+
+export const labels:Record<string,string>={waiting:'در انتظار تأیید',confirmed:'تأیید شده',arrived:'پذیرش‌شده',done:'تمام‌شده',missed:'عدم مراجعه'}

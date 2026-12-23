@@ -1,7 +1,7 @@
 "use client"
 import {useState,useRef} from "react"
 import {CalendarDays,ArrowLeft,Clock3,Search,Check,X,Settings,CarFront,BatteryCharging,Gauge,Ellipsis,Menu} from "lucide-react"
-import {cars,faults,terms,digits as en,type Day} from "./booking"
+import {labels,cars,faults,terms,digits as en,type Day} from "./booking"
 const services=["سرویس دوره‌ای","تعمیر موتور","برق و باتری","ترمز و جلوبندی","کولر و بخاری","دیاگ و عیب‌یابی"]
 const icons=[Settings,BatteryCharging,CarFront,Gauge,Ellipsis]
 const fa=(s:string)=>s.replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d])
@@ -32,7 +32,7 @@ async function send(action:string,f?:FormData){
  open(action==='book'?'success':'found')}
  }catch{E('ارتباط با مرکز برقرار نشد. دوباره تلاش کنید.')}finally{B(false)}
 }
-const titles:Record<string,string>={time:'انتخاب زمان پذیرش',book:'مشخصات مراجعه‌کننده',track:'پیگیری نوبت',found:'اطلاعات نوبت',success:'نوبت شما ثبت شد',cancel:'نوبت لغو شود؟',cancelled:'نوبت شما لغو شد',help:'راهنمای رزرو',info:'ساعات کاری مرکز'}
+const titles:Record<string,string>={time:'انتخاب زمان پذیرش',book:'مشخصات مراجعه‌کننده',track:'پیگیری نوبت',found:'اطلاعات نوبت',success:'درخواست نوبت ثبت شد',cancel:'نوبت لغو شود؟',cancelled:'نوبت شما لغو شد',help:'راهنمای رزرو',info:'ساعات کاری مرکز'}
 return <>
 <header id="home"><div className="wrap row"><a className="logo" href="#home"><img src="/aria.webp" alt="گروه فنی آریا فرهام پارس"/></a>
 <nav className={menu?'show':''} onClick={()=>U(false)}><a href="#home">خانه</a><a href="#services">رزرو نوبت</a><button disabled={busy} onClick={()=>open('help')}>راهنمای رزرو</button><button disabled={busy} onClick={()=>open('info')}>ساعات کاری</button></nav>
@@ -65,7 +65,7 @@ return <>
 <div className="hours">{active.slots.filter(v=>v.slice(11,13)===hour).map(v=><button disabled={busy} key={v} aria-pressed={slot===v} onClick={()=>H(v)}>{fa(v.slice(-5))}</button>)}</div></>:<p>در این بازه نوبت آزادی پیدا نشد.</p>}
 <button className="refresh" disabled={busy} onClick={()=>times()}>به‌روزرسانی زمان‌ها</button>
 {slot&&<p>{name} · {car} · {service} · {date(slot)}، ساعت {fa(slot.slice(-5))}</p>}</>}
-<div className="row actions"><button disabled={busy} onClick={()=>go(1)}>بازگشت به نوع عیب</button><button className="primary" disabled={busy||!slot||!accepted} onClick={()=>send('book')}>{busy?'لطفاً صبر کنید…':'ثبت نهایی نوبت'}</button></div></>}
+<div className="row actions"><button disabled={busy} onClick={()=>go(1)}>بازگشت به نوع عیب</button><button className="primary" disabled={busy||!slot||!accepted} onClick={()=>send('book')}>{busy?'لطفاً صبر کنید…':'ارسال درخواست نوبت'}</button></div></>}
 {!mode&&error&&<p role="alert">{error}</p>}
 </main>
 <dialog ref={modal} onClose={()=>{M('');E('')}} onCancel={e=>{if(busy)e.preventDefault()}}>
@@ -75,10 +75,14 @@ return <>
 <label>کد پیگیری<input name="code" dir="ltr" required maxLength={12}/></label>
 <button className="primary" disabled={busy}>مشاهده نوبت</button></form>}
 {['success','found','cancel'].includes(mode)&&<><p>{record.name} · {record.car}<br/>{services[+record.service]||record.service}<br/>{date(record.slot)}، ساعت {fa(record.slot.slice(-5))}</p>
+<div role="status" style={{padding:12,borderRadius:10,marginBottom:12,background:record.status==='confirmed'?'#d8fae8':'#eff4fa'}}>
+<b>وضعیت نوبت · {labels[record.status||'waiting']}</b>
+{(!record.status||record.status==='waiting')&&<div>زمان برای شما نگه داشته شده است. پیش از مراجعه، تأیید مدیر را از بخش «پیگیری نوبت» بررسی کنید.</div>}
+{record.status==='confirmed'&&<div>مدیر مرکز نوبت شما را تأیید کرده است.</div>}</div>
 <strong>کد پیگیری <bdi>{record.code}</bdi></strong>
 {mode==='success'&&<p>برای پیگیری یا لغو، این کد را نگه دارید.</p>}
 {mode==='cancel'?<button className="primary" disabled={busy} onClick={()=>send('cancel')}>تأیید لغو نوبت</button>:<button className="link" onClick={()=>open('cancel')}>لغو نوبت</button>}</>}
-{mode==='help'&&<p>۱. مشخصات خود و خودرو را وارد کنید.<br/>۲. نوع عیب را انتخاب و شرایط را تأیید کنید.<br/>۳. از امروز تا سه روز آینده یک نوبت آزاد انتخاب و ثبت کنید و کد پیگیری را نگه دارید. برای لغو پیش از مراجعه، از قسمت «پیگیری نوبت» استفاده کنید.</p>}
+{mode==='help'&&<p>۱. مشخصات خود و خودرو را وارد کنید.<br/>۲. نوع عیب را انتخاب و شرایط را تأیید کنید.<br/>۳. از امروز تا سه روز آینده یک نوبت آزاد انتخاب و ثبت کنید و کد پیگیری را نگه دارید. برای مشاهده تأیید مدیر یا لغو پیش از مراجعه، از قسمت «پیگیری نوبت» استفاده کنید.</p>}
 {mode==='info'&&<p>پذیرش از شنبه تا پنجشنبه، ۷:۳۰ تا ۱۷ با فاصلهٔ ۵ دقیقه به وقت تهران است. جمعه‌ها و تعطیلات رسمی مرکز تعطیل است. ساعت رزرو، زمان پذیرش خودرو است.</p>}
 {error&&<p role="alert">{error}</p>}
 </dialog></>}

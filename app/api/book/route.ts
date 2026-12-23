@@ -9,7 +9,7 @@ export async function GET(){
  const unavailable=new Set(taken.map(v=>v.slot))
  return reply(days.map(d=>({...d,slots:d.slots.filter(s=>!unavailable.has(s))})))
 }
-const receipt={name:b.name,car:b.car,slot:b.slot,service:b.service,code:b.code,phone:b.phone}
+const receipt={name:b.name,car:b.car,slot:b.slot,service:b.service,code:b.code,phone:b.phone,status:b.status}
 export async function POST(req:Request){
  if(!req.headers.get('content-type')?.includes('application/json'))return reply({error:'درخواست نامعتبر'})
  const {action,phone,code,slot,name,car,service,nationalId,notes,accepted}=(await req.json().catch(()=>null)||{}) as {action:string,phone:string,code:string,slot:string,name:string,car:string,service:string,nationalId:string,notes:string,accepted:boolean}
@@ -19,7 +19,7 @@ export async function POST(req:Request){
  if(accepted!==true)return reply({error:'تأیید شرایط الزامی است.'})
  if(typeof nationalId!=='string'||!/^\d{10}$/.test(nationalId)||!cars.includes(car)||!faults.includes(service)||typeof notes!=='string'||notes.length>800||typeof name!=='string'||name.trim().length<2||name.length>80)return reply({error:'مشخصات را بررسی کنید.'})
  if(!schedule().some(d=>d.slots.includes(slot)))return reply({expired:true,error:'زمان انتخابی در دسترس نیست. ساعت دیگری انتخاب کنید.'})
- const entry={phone,slot,name,car,service,nationalId,notes,acceptedAt:new Date().toISOString(),termsText:terms,code:crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase()}
+ const entry={status:"waiting",phone,slot,name,car,service,nationalId,notes,acceptedAt:new Date().toISOString(),termsText:terms,code:crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase()}
  const saved=await db.insert(b).values(entry).onConflictDoNothing().returning(receipt)
  return reply(saved[0]||{expired:true,error:'این ساعت رزرو شد. ساعت دیگری انتخاب کنید.'})
  }
